@@ -1,0 +1,32 @@
+# Frontend
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+
+# .NET
+bin/
+obj/
+.vs/
+*.user
+*.suo
+
+# Visual Studio / VS Code
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secrets / local configuration
+appsettings.Development.jsongit status
+
+
+# Backend secrets
+Backend/MapApi/appsettings.json
+Backend/MapApi/appsettings.Development.json
