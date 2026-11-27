@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using MapApi.Data;
 using MapApi.Models;
 using Microsoft.AspNetCore.Mvc;
@@ -65,6 +66,7 @@ public class PoiCategoriesController : ControllerBase
         return Ok(categories);
     }
 
+    [Authorize(Policy = "AdminOnly")]
     [HttpPost]
     public async Task<IActionResult> CreateCategory(
         [FromBody] PoiCategoryCreateRequest request)
@@ -132,6 +134,7 @@ public class PoiCategoriesController : ControllerBase
         });
     }
 
+    [Authorize(Policy = "AdminOnly")]
     [HttpPut("{id:int}")]
     public async Task<IActionResult> UpdateCategory(
         int id,
@@ -223,6 +226,7 @@ public class PoiCategoriesController : ControllerBase
         });
     }
 
+    [Authorize(Policy = "AdminOnly")]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> DeleteCategory(int id)
     {

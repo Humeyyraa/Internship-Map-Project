@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using MapApi.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -5,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 namespace MapApi.Controllers;
 
 [ApiController]
+[Authorize(Policy = "AdminOnly")]
 [Route("api/[controller]")]
 public class UsersController : ControllerBase
 {

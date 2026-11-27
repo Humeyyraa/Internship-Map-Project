@@ -137,7 +137,18 @@ builder.Services
         };
     });
 
-builder.Services.AddAuthorization();
+/*
+ * "AdminOnly": Yönetim işlemleri (kullanıcı, rol, yetki, coğrafi yetki)
+ * sadece kullanıcı adı "admin" olan hesaba açıktır.
+ * Frontend'deki Yönetim butonu da aynı kuralı kullanır.
+ */
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("AdminOnly", policy =>
+        policy
+            .RequireAuthenticatedUser()
+            .RequireClaim(System.Security.Claims.ClaimTypes.Name, "admin"));
+});
 
 /*
  * İzin verilen frontend adresleri.

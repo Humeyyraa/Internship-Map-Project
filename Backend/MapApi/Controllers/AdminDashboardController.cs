@@ -7,7 +7,7 @@ namespace MapApi.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[Authorize]
+[Authorize(Policy = "AdminOnly")]
 public class AdminDashboardController : ControllerBase
 {
     private readonly AppDbContext _context;

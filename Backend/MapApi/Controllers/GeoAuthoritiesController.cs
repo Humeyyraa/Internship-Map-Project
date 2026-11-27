@@ -18,6 +18,7 @@ namespace MapApi.Controllers
             _context = context;
         }
 
+        [Authorize(Policy = "AdminOnly")]
         [HttpGet]
         public async Task<IActionResult> GetAll()
         {
@@ -162,6 +163,7 @@ namespace MapApi.Controllers
             return Ok(authorities);
         }
 
+        [Authorize(Policy = "AdminOnly")]
         [HttpPost]
         public async Task<IActionResult> Create(
             [FromBody] GeoAuthority dto
@@ -252,6 +254,7 @@ namespace MapApi.Controllers
             });
         }
 
+        [Authorize(Policy = "AdminOnly")]
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> Delete(int id)
         {

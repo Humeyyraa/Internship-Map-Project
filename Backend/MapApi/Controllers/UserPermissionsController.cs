@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using MapApi.DTOs;
 using MapApi.Data;
 using MapApi.Models;
@@ -17,6 +18,7 @@ public class UserPermissionsController : ControllerBase
         _context = context;
     }
 
+    [Authorize(Policy = "AdminOnly")]
     [HttpGet]
     public async Task<IActionResult> GetUserPermissions()
     {
@@ -44,6 +46,7 @@ public class UserPermissionsController : ControllerBase
         return Ok(userPermissions);
     }
 
+   [Authorize(Policy = "AdminOnly")]
    [HttpGet("user/{userId}/role-permissions")]
 public async Task<IActionResult> GetRolePermissionsOfUser(int userId)
 {
@@ -81,6 +84,7 @@ public async Task<IActionResult> GetRolePermissionsOfUser(int userId)
 
     return Ok(permissions);
 }
+    [Authorize(Policy = "AdminOnly")]
     [HttpPost("bulk")]
     public async Task<IActionResult> AssignUserPermissionsBulk([FromBody] UserPermissionBulkDto dto)
     {
@@ -124,9 +128,18 @@ public async Task<IActionResult> GetRolePermissionsOfUser(int userId)
 
         return Ok("Kullanıcı yetkileri güncellendi.");
     }
+[Authorize]
 [HttpGet("user/{userId}/all-permissions")]
 public async Task<IActionResult> GetAllPermissionsOfUser(int userId)
 {
+    // Giriş yapan kullanıcı sadece kendi yetkilerini görebilir; admin herkesinkini görebilir.
+    var currentUserId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+    var isAdmin = User.Identity?.Name == "admin";
+    if (!isAdmin && currentUserId != userId.ToString())
+    {
+        return Forbid();
+    }
+
     var rolePermissionNames = await _context.UserRoles
         .Where(ur => ur.UserId == userId && !ur.IsDeleted)
         .Join(_context.RolePermissions,
