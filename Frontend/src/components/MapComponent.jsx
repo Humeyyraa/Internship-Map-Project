@@ -484,6 +484,8 @@ const [selectedResult, setSelectedResult] = useState(null);
   const [popupOpen, setPopupOpen] = useState(false);
   const [infoPopupOpen, setInfoPopupOpen] = useState(false);
 const [permissions, setPermissions] = useState([]);
+const [permissionsLoaded, setPermissionsLoaded] = useState(false);
+const [visitorNoticeClosed, setVisitorNoticeClosed] = useState(false);
 const heatmapLayerRef = useRef(null);
 const locationAnalysisHeatmapLayerRef = useRef(null);
 const poiWmsLayerRef = useRef(null);
@@ -2590,10 +2592,12 @@ if (userId) {
     )
     .then((res) => {
       setPermissions(res.data);
+      setPermissionsLoaded(true);
     })
     .catch((err) => {
       console.error("Yetkiler alınamadı:", err);
       setPermissions([]);
+      setPermissionsLoaded(true);
     });
 }
 }
@@ -4829,6 +4833,19 @@ const hasPermission = (permissionName) => {
   return permissions.includes(permissionName);
 };
 
+// Düzenleme yetkisi olmayan (ziyaretçi) kullanıcılara bilgilendirme gösterilir.
+const isVisitor =
+  permissionsLoaded &&
+  !isAdmin &&
+  ![
+    "Point Oluştur",
+    "Line Oluştur",
+    "Polygon Oluştur",
+    "Poi.Create",
+    "Stop.Create",
+    "VehicleSimulation.Manage",
+  ].some(hasPermission);
+
 const toggleHeatmap = () => {
   setShowHeatmapMenu((prev) => !prev);
 };
@@ -5072,6 +5089,48 @@ const showMyAuthorities = async () => {
 
 return (
  <div className="map-wrapper">
+  {isVisitor && !visitorNoticeClosed && (
+    <div
+      style={{
+        position: "fixed",
+        bottom: "24px",
+        left: "50%",
+        transform: "translateX(-50%)",
+        zIndex: 2000,
+        maxWidth: "560px",
+        background: "rgba(255, 255, 255, 0.97)",
+        borderLeft: "5px solid #8b5cf6",
+        borderRadius: "12px",
+        boxShadow: "0 8px 24px rgba(0, 0, 0, 0.18)",
+        padding: "14px 40px 14px 18px",
+        color: "#2d2350",
+        fontSize: "14px",
+        lineHeight: 1.5,
+      }}
+    >
+      <strong>Ziyaretçi hesabıyla giriş yaptınız.</strong>
+      <br />
+      Haritayı inceleyebilir; sorgulama, analiz ve katman araçlarını
+      kullanabilirsiniz. Çizim ve düzenleme yetkileri için lütfen
+      yönetici tarafından yetkilendirilmeyi bekleyin.
+      <button
+        onClick={() => setVisitorNoticeClosed(true)}
+        aria-label="Kapat"
+        style={{
+          position: "absolute",
+          top: "8px",
+          right: "10px",
+          border: "none",
+          background: "transparent",
+          fontSize: "18px",
+          cursor: "pointer",
+          color: "#6b5b95",
+        }}
+      >
+        ×
+      </button>
+    </div>
+  )}
   <div className="toolbar">
     <div className="logo">
 

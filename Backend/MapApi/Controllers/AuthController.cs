@@ -63,6 +63,27 @@ namespace MapApi.Controllers
             _context.Users.Add(user);
             await _context.SaveChangesAsync();
 
+            // Yeni kayıt olan kullanıcıya otomatik olarak "Ziyaretçi" rolü verilir.
+            var visitorRole = await _context.Roles
+                .FirstOrDefaultAsync(r =>
+                    r.Name == "Ziyaretçi" &&
+                    r.IsActive &&
+                    !r.IsDeleted
+                );
+
+            if (visitorRole != null)
+            {
+                _context.UserRoles.Add(new UserRole
+                {
+                    UserId = user.Id,
+                    RoleId = visitorRole.Id,
+                    IsActive = true,
+                    IsDeleted = false
+                });
+
+                await _context.SaveChangesAsync();
+            }
+
             return Ok(new
             {
                 message = "Kayıt başarılı.",
