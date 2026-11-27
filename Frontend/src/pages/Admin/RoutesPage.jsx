@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import axios from "axios";
+import { API_URL } from "../../config";
 
-const API_BASE_URL = "http://localhost:5165/api";
+const API_BASE_URL = `${API_URL}/api`;
 
 const DEFAULT_FORM = {
   name: "",

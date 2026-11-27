@@ -1,5 +1,6 @@
 import { useState } from "react";
 import axios from "axios";
+import { API_URL } from "../config";
 
 const authHeader = () => ({
   headers: {
@@ -15,7 +16,7 @@ function QueryPanel({ open, onClose, onSelectResult, selectedResult }) {
   const [results, setResults] = useState([]);
 
   const searchGeometries = async () => {
-    const response = await axios.get("http://localhost:5165/api/Geometry/query", {
+    const response = await axios.get(`${API_URL}/api/Geometry/query`, {
       params: {
         name,
         type,

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
+import { API_URL } from "../config";
 
 function RegisterPage() {
   const [username, setUsername] = useState("");
@@ -13,7 +14,7 @@ function RegisterPage() {
     e.preventDefault();
 
     try {
-      await axios.post("http://localhost:5165/api/Auth/register", {
+      await axios.post(`${API_URL}/api/Auth/register`, {
         username,
         password,
       });

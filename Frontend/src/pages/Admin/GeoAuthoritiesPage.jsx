@@ -14,6 +14,7 @@ import Stroke from "ol/style/Stroke";
 import Fill from "ol/style/Fill";
 import { fromLonLat } from "ol/proj";
 import "ol/ol.css";
+import { API_URL } from "../../config";
 
 function GeoAuthoritiesPage() {
   const mapRef = useRef(null);
@@ -61,7 +62,7 @@ function GeoAuthoritiesPage() {
 
   const loadRoles = async () => {
     try {
-      const res = await axios.get("http://localhost:5165/api/Roles");
+      const res = await axios.get(`${API_URL}/api/Roles`);
       setRoles(res.data);
     } catch (err) {
       console.error("Roller alınamadı:", err);
@@ -70,7 +71,7 @@ function GeoAuthoritiesPage() {
 
   const loadUsers = async () => {
     try {
-      const res = await axios.get("http://localhost:5165/api/Users");
+      const res = await axios.get(`${API_URL}/api/Users`);
       setUsers(res.data);
     } catch (err) {
       console.error("Kullanıcılar alınamadı:", err);
@@ -82,7 +83,7 @@ function GeoAuthoritiesPage() {
       setAuthoritiesLoading(true);
 
       const res = await axios.get(
-        "http://localhost:5165/api/GeoAuthorities"
+        `${API_URL}/api/GeoAuthorities`
       );
 
       setAuthorities(Array.isArray(res.data) ? res.data : []);
@@ -162,7 +163,7 @@ function GeoAuthoritiesPage() {
     }
 
     try {
-      await axios.post("http://localhost:5165/api/GeoAuthorities", body);
+      await axios.post(`${API_URL}/api/GeoAuthorities`, body);
 
       alert("Coğrafi yetki başarıyla kaydedildi.");
 
@@ -257,7 +258,7 @@ function GeoAuthoritiesPage() {
       setDeletingAuthorityId(authority.id);
 
       await axios.delete(
-        `http://localhost:5165/api/GeoAuthorities/${authority.id}`
+        `${API_URL}/api/GeoAuthorities/${authority.id}`
       );
 
       if (shownAuthorityId === authority.id) {

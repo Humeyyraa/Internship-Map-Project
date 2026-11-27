@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import axios from "axios";
+import { API_URL } from "../../config";
 
-const API_BASE_URL = "http://localhost:5165";
+const API_BASE_URL = `${API_URL}`;
 
 function PoiManagementPage() {
   const token = localStorage.getItem("token");

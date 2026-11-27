@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
+import { API_URL } from "../../config";
 
 function RolePermissionsPage() {
   const [roles, setRoles] = useState([]);
@@ -20,17 +21,17 @@ function RolePermissionsPage() {
   }, []);
 
   const getRoles = async () => {
-    const response = await axios.get("http://localhost:5165/api/Roles");
+    const response = await axios.get(`${API_URL}/api/Roles`);
     setRoles(response.data);
   };
 
   const getPermissions = async () => {
-    const response = await axios.get("http://localhost:5165/api/Permissions");
+    const response = await axios.get(`${API_URL}/api/Permissions`);
     setPermissions(response.data);
   };
 
   const getRolePermissions = async () => {
-    const response = await axios.get("http://localhost:5165/api/RolePermissions");
+    const response = await axios.get(`${API_URL}/api/RolePermissions`);
     setRolePermissions(response.data);
   };
 
@@ -61,7 +62,7 @@ function RolePermissionsPage() {
     }
 
     try {
-      await axios.post("http://localhost:5165/api/RolePermissions/bulk", {
+      await axios.post(`${API_URL}/api/RolePermissions/bulk`, {
         roleId: Number(selectedRoleId),
         permissionIds: selectedPermissionIds,
       });

@@ -139,6 +139,26 @@ builder.Services
 
 builder.Services.AddAuthorization();
 
+/*
+ * İzin verilen frontend adresleri.
+ * Yerelde Vite adresi kullanılır; canlıda Render'daki
+ * Cors__AllowedOrigins ayarına Vercel adresi yazılır
+ * (birden fazla adres virgülle ayrılır).
+ */
+var allowedOrigins = new List<string>
+{
+    "http://localhost:5173",
+    "https://localhost:5173"
+};
+
+var extraOrigins = builder.Configuration["Cors:AllowedOrigins"];
+if (!string.IsNullOrWhiteSpace(extraOrigins))
+{
+    allowedOrigins.AddRange(
+        extraOrigins.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+    );
+}
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowReact", policy =>
@@ -149,10 +169,7 @@ builder.Services.AddCors(options =>
              * Vite farklı portta çalışıyorsa burayı
              * kullandığın frontend adresine göre değiştir.
              */
-            .WithOrigins(
-                "http://localhost:5173",
-                "https://localhost:5173"
-            )
+            .WithOrigins(allowedOrigins.ToArray())
             .AllowAnyHeader()
             .AllowAnyMethod()
             .AllowCredentials();

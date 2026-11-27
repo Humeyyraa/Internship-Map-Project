@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
+import { API_URL } from "../config";
 
 function LoginPage() {
   const [username, setUsername] = useState("");
@@ -16,7 +17,7 @@ function LoginPage() {
 
     try {
       const response = await axios.post(
-        "http://localhost:5165/api/Auth/login",
+        `${API_URL}/api/Auth/login`,
         {
           username: username.trim(),
           password,

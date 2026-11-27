@@ -29,6 +29,7 @@ import Text from "ol/style/Text";
 import Point from "ol/geom/Point";
 import QueryPanel from "./QueryPanel";
 import "ol/ol.css";
+import { API_URL, GEOSERVER_ENABLED } from "../config";
 
 
 
@@ -973,7 +974,7 @@ const handleGetAlternativeRoutes = async () => {
     const token = localStorage.getItem("token");
 
     const response = await axios.post(
-"http://localhost:5165/api/routes/alternatives", 
+`${API_URL}/api/routes/alternatives`, 
   {
         coordinates: [
           {
@@ -1235,7 +1236,7 @@ const handleGetTransitRoutes = async () => {
     const token = localStorage.getItem("token");
 
     const response = await axios.post(
-  "http://localhost:5165/api/TransitRoutes/plan",
+  `${API_URL}/api/TransitRoutes/plan`,
   {
     startLongitude: startLonLat[0],
     startLatitude: startLonLat[1],
@@ -1346,11 +1347,11 @@ const loadPoiReviews = async (poiId) => {
   try {
     const [reviewsResponse, averageResponse] = await Promise.all([
       axios.get(
-        `http://localhost:5165/api/PoiReviews/${poiId}/reviews`,
+        `${API_URL}/api/PoiReviews/${poiId}/reviews`,
         authHeader()
       ),
       axios.get(
-        `http://localhost:5165/api/PoiReviews/${poiId}/average`,
+        `${API_URL}/api/PoiReviews/${poiId}/average`,
         authHeader()
       ),
     ]);
@@ -1426,7 +1427,7 @@ const loadPoiPhotos = async (poiId) => {
     setPoiPhotosLoading(true);
 
     const response = await axios.get(
-      `http://localhost:5165/api/PoiPhotos/${poiId}`,
+      `${API_URL}/api/PoiPhotos/${poiId}`,
       authHeader()
     );
 
@@ -1481,7 +1482,7 @@ const savePoiReview = async () => {
     setReviewLoading(true);
 
     await axios.post(
-      "http://localhost:5165/api/PoiReviews",
+      `${API_URL}/api/PoiReviews`,
       {
         poiId: Number(poiId),
         score: Number(reviewScore),
@@ -1495,7 +1496,7 @@ const savePoiReview = async () => {
       formData.append("file", reviewPhoto);
 
       await axios.post(
-        `http://localhost:5165/api/PoiPhotos/${poiId}`,
+        `${API_URL}/api/PoiPhotos/${poiId}`,
         formData,
         {
           headers: {
@@ -1655,7 +1656,7 @@ const startLocationAnalysis = async () => {
     clearLocationAnalysisResultStyles();
 
     const response = await axios.post(
-      "http://localhost:5165/api/LocationAnalysis",
+      `${API_URL}/api/LocationAnalysis`,
       {
         polygonWkt: analysisPolygonWkt,
         criteria: analysisCriteria.map((criterion) => ({
@@ -2261,7 +2262,7 @@ const getSimulationStatus = async (routeId, showLoading = true) => {
     if (showLoading) setSimulationStatusLoading(true);
 
     const response = await axios.get(
-      `http://localhost:5165/api/VehicleSimulation/routes/${numericRouteId}/status`,
+      `${API_URL}/api/VehicleSimulation/routes/${numericRouteId}/status`,
       authHeader()
     );
 
@@ -2330,8 +2331,8 @@ const runSimulationAction = async () => {
 
     const endpoint =
       simulationAction === "start"
-        ? `http://localhost:5165/api/VehicleSimulation/routes/${routeId}/start`
-        : `http://localhost:5165/api/VehicleSimulation/routes/${routeId}/stop`;
+        ? `${API_URL}/api/VehicleSimulation/routes/${routeId}/start`
+        : `${API_URL}/api/VehicleSimulation/routes/${routeId}/stop`;
 
     const response = await axios.post(endpoint, {}, authHeader());
 
@@ -2451,7 +2452,7 @@ isWaitingAtStop: Boolean(
 
   try {
     const response = await axios.get(
-      `http://localhost:5165/api/Routes/${numericRouteId}`,
+      `${API_URL}/api/Routes/${numericRouteId}`,
       authHeader()
     );
     setFollowedRouteDetail(response.data || null);
@@ -2527,7 +2528,7 @@ const loadActiveVehicleStatuses = async (
     routeIds.map(async (routeId) => {
       try {
         const response = await axios.get(
-          `http://localhost:5165/api/VehicleSimulation/routes/${routeId}/status`,
+          `${API_URL}/api/VehicleSimulation/routes/${routeId}/status`,
           authHeader()
         );
 
@@ -2584,7 +2585,7 @@ const userId =
 if (userId) {
   axios
     .get(
-      `http://localhost:5165/api/UserPermissions/user/${userId}/all-permissions`,
+      `${API_URL}/api/UserPermissions/user/${userId}/all-permissions`,
       authHeader()
     )
     .then((res) => {
@@ -2648,8 +2649,10 @@ if (userId) {
     vectorLayer.setZIndex(50);
     poiWmsLayer.setZIndex(5);
 
-    poiWmsLayerRef.current = poiWmsLayer;
-    map.addLayer(poiWmsLayer);
+    if (GEOSERVER_ENABLED) {
+      poiWmsLayerRef.current = poiWmsLayer;
+      map.addLayer(poiWmsLayer);
+    }
 
     loadSavedGeometries();
     loadPoiCategories();
@@ -2665,7 +2668,7 @@ if (userId) {
         const connection =
           new signalR.HubConnectionBuilder()
             .withUrl(
-              "http://localhost:5165/hubs/vehicle-simulation",
+              `${API_URL}/hubs/vehicle-simulation`,
               {
                 accessTokenFactory: () =>
                   localStorage.getItem("token") || "",
@@ -3240,7 +3243,7 @@ useEffect(() => {
 const loadPoiCategories = async () => {
   try {
     const response = await axios.get(
-      "http://localhost:5165/api/PoiCategories",
+      `${API_URL}/api/PoiCategories`,
       authHeader()
     );
 
@@ -3258,7 +3261,7 @@ const loadPoiCategories = async () => {
 const loadSavedPois = async () => {
   try {
     const response = await axios.get(
-      "http://localhost:5165/api/Pois",
+      `${API_URL}/api/Pois`,
       authHeader()
     );
 
@@ -3352,7 +3355,7 @@ const getStopStyle = (routeColor = "#7c3aed") => {
 const loadRoutes = async () => {
   try {
     const response = await axios.get(
-      "http://localhost:5165/api/Routes",
+      `${API_URL}/api/Routes`,
       authHeader()
     );
 
@@ -3380,11 +3383,11 @@ const loadSavedStops = async () => {
   try {
     const [stopsResponse, routesResponse] = await Promise.all([
       axios.get(
-        "http://localhost:5165/api/Stops",
+        `${API_URL}/api/Stops`,
         authHeader()
       ),
       axios.get(
-        "http://localhost:5165/api/Routes",
+        `${API_URL}/api/Routes`,
         authHeader()
       ),
     ]);
@@ -3593,6 +3596,46 @@ const loadSavedGeometries = async () => {
     const getWfsUrl = (layerName) =>
       `/geoserver/mapapi/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=mapapi:${layerName}&outputFormat=application/json`;
 
+    if (!GEOSERVER_ENABLED) {
+      // Canlı ortam: GeoServer yok, çizimler doğrudan API'den yüklenir.
+      const wktFormat = new WKT();
+      const res = await axios.get(`${API_URL}/api/Geometry/all`, authHeader());
+      const data = res.data || {};
+      const all = [
+        ...(data.points || []),
+        ...(data.lines || []),
+        ...(data.polygons || []),
+      ];
+
+      all.forEach((item) => {
+        if (!item?.wkt) return;
+        const feature = wktFormat.readFeature(item.wkt, {
+          dataProjection: "EPSG:4326",
+          featureProjection: "EPSG:3857",
+        });
+        const geometry = feature.getGeometry();
+        if (!geometry) return;
+
+        feature.setStyle(getGeometryStyle(item.color));
+        feature.setProperties({
+          id: item.id?.toString(),
+          name: item.name,
+          color: item.color,
+          note: item.note,
+          coordinateInfo: item.coordinateInfo,
+          createdDate: item.createdDate,
+          type: geometry.getType(),
+          userId: Number(item.userId),
+        });
+        vectorSourceRef.current.addFeature(feature);
+      });
+
+      await loadSavedPois();
+      await loadSavedStops();
+      updateUserStats();
+      return;
+    }
+
     const [pointsRes, linesRes, polygonsRes] = await Promise.all([
       axios.get(getWfsUrl("Points")),
       axios.get(getWfsUrl("Lines")),
@@ -3692,11 +3735,11 @@ const startDrawing = (type) => {
     let url = "";
 
     if (type === "Point") {
-      url = "http://localhost:5165/api/Geometry/point";
+      url = `${API_URL}/api/Geometry/point`;
     } else if (type === "LineString") {
-      url = "http://localhost:5165/api/Geometry/line";
+      url = `${API_URL}/api/Geometry/line`;
     } else if (type === "Polygon") {
-      url = "http://localhost:5165/api/Geometry/polygon";
+      url = `${API_URL}/api/Geometry/polygon`;
     }
 
     setPendingData({
@@ -4160,7 +4203,7 @@ const savePoi = async () => {
 
   try {
     const response = await axios.post(
-      "http://localhost:5165/api/Pois",
+      `${API_URL}/api/Pois`,
       {
         name: poiName.trim(),
         categoryId: Number(poiCategoryId),
@@ -4266,7 +4309,7 @@ const saveStop = async () => {
     setStopSaving(true);
 
     const response = await axios.post(
-      "http://localhost:5165/api/Stops",
+      `${API_URL}/api/Stops`,
       {
         name: stopName.trim(),
         routeId: Number(selectedRouteId),
@@ -4566,11 +4609,11 @@ const startLocationEdit = () => {
       let url = "";
 
       if (type === "Point") {
-        url = `http://localhost:5165/api/Geometry/point/${id}`;
+        url = `${API_URL}/api/Geometry/point/${id}`;
       } else if (type === "LineString") {
-        url = `http://localhost:5165/api/Geometry/line/${id}`;
+        url = `${API_URL}/api/Geometry/line/${id}`;
       } else if (type === "Polygon") {
-        url = `http://localhost:5165/api/Geometry/polygon/${id}`;
+        url = `${API_URL}/api/Geometry/polygon/${id}`;
       }
 
       await axios.put(url, { wkt: newWkt }, authHeader());
@@ -4617,11 +4660,11 @@ const saveFeatureInfo = async () => {
   let url = "";
 
   if (type === "Point") {
-    url = `http://localhost:5165/api/Geometry/point/${id}/info`;
+    url = `${API_URL}/api/Geometry/point/${id}/info`;
   } else if (type === "LineString") {
-    url = `http://localhost:5165/api/Geometry/line/${id}/info`;
+    url = `${API_URL}/api/Geometry/line/${id}/info`;
   } else if (type === "Polygon") {
-    url = `http://localhost:5165/api/Geometry/polygon/${id}/info`;
+    url = `${API_URL}/api/Geometry/polygon/${id}/info`;
   }
 
   try {
@@ -4666,11 +4709,11 @@ const saveFeatureInfo = async () => {
     let url = "";
 
     if (type === "Point") {
-      url = `http://localhost:5165/api/Geometry/point/${id}`;
+      url = `${API_URL}/api/Geometry/point/${id}`;
     } else if (type === "LineString") {
-      url = `http://localhost:5165/api/Geometry/line/${id}`;
+      url = `${API_URL}/api/Geometry/line/${id}`;
     } else if (type === "Polygon") {
-      url = `http://localhost:5165/api/Geometry/polygon/${id}`;
+      url = `${API_URL}/api/Geometry/polygon/${id}`;
     }
 
     await axios.delete(url, authHeader());
@@ -4736,7 +4779,7 @@ const updateUserStats = () => {
   }
 
   try {
-    await axios.post("http://localhost:5165/api/Admin/login", {
+    await axios.post(`${API_URL}/api/Admin/login`, {
       password: adminPassword,
     });
 
@@ -4901,7 +4944,7 @@ const showMyAuthorities = async () => {
 
   try {
     const response = await axios.get(
-      "http://localhost:5165/api/GeoAuthorities/my-authorities",
+      `${API_URL}/api/GeoAuthorities/my-authorities`,
       authHeader()
     );
 
@@ -5408,7 +5451,7 @@ return (
       📊 Tampon Bölge Analizi
     </button>
   )}
-{hasPermission("Isı Haritası Analizi") && (
+{GEOSERVER_ENABLED && hasPermission("Isı Haritası Analizi") && (
   <div className="heatmap-control">
     <button
       type="button"

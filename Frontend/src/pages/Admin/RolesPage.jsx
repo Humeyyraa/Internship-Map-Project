@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
+import { API_URL } from "../../config";
 
 function RolesPage() {
   const [roles, setRoles] = useState([]);
@@ -13,7 +14,7 @@ function RolesPage() {
 
   const getRoles = async () => {
     try {
-      const response = await axios.get("http://localhost:5165/api/Roles");
+      const response = await axios.get(`${API_URL}/api/Roles`);
       setRoles(response.data);
     } catch (error) {
       console.error("Roller alınamadı:", error);
@@ -27,7 +28,7 @@ function RolesPage() {
     }
 
     try {
-      await axios.post("http://localhost:5165/api/Roles", {
+      await axios.post(`${API_URL}/api/Roles`, {
         name: roleName,
         description: roleDescription,
       });

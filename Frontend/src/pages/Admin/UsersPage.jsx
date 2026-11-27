@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
+import { API_URL } from "../../config";
 
 function UsersPage() {
   const [users, setUsers] = useState([]);
@@ -63,7 +64,7 @@ function UsersPage() {
   const getUsers = async () => {
     try {
       const response = await axios.get(
-        "http://localhost:5165/api/Users",
+        `${API_URL}/api/Users`,
         getAuthConfig()
       );
 
@@ -104,7 +105,7 @@ function UsersPage() {
       setStatusChanging(true);
 
       const response = await axios.put(
-        `http://localhost:5165/api/Users/${selectedUser.id}/status`,
+        `${API_URL}/api/Users/${selectedUser.id}/status`,
         {},
         getAuthConfig()
       );
@@ -169,7 +170,7 @@ function UsersPage() {
       setDeletingUser(true);
 
       await axios.delete(
-        `http://localhost:5165/api/Users/${userToDelete.id}`,
+        `${API_URL}/api/Users/${userToDelete.id}`,
         getAuthConfig()
       );
 
@@ -217,7 +218,7 @@ function UsersPage() {
       });
 
       const response = await axios.get(
-        `http://localhost:5165/api/Users/${user.id}/inventory-summary`,
+        `${API_URL}/api/Users/${user.id}/inventory-summary`,
         getAuthConfig()
       );
 
@@ -268,7 +269,7 @@ function UsersPage() {
       setDetailPopupOpen(true);
 
       const response = await axios.get(
-        `http://localhost:5165/api/Users/${inventoryInfo.id}/inventory-details/${endpoint}`,
+        `${API_URL}/api/Users/${inventoryInfo.id}/inventory-details/${endpoint}`,
         getAuthConfig()
       );
 

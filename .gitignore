@@ -24,8 +24,7 @@ obj/
 Thumbs.db
 
 # Secrets / local configuration
-appsettings.Development.jsongit status
-
+appsettings.Development.json
 
 # Backend secrets
 Backend/MapApi/appsettings.json

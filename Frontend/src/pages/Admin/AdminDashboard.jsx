@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
+import { API_URL } from "../../config";
 
 function AdminDashboard() {
   const [loading, setLoading] = useState(true);
@@ -50,11 +51,11 @@ function AdminDashboard() {
         permissionsResponse,
         inventoryResponse,
       ] = await Promise.all([
-        axios.get("http://localhost:5165/api/Users", config),
-        axios.get("http://localhost:5165/api/Roles", config),
-        axios.get("http://localhost:5165/api/Permissions", config),
+        axios.get(`${API_URL}/api/Users`, config),
+        axios.get(`${API_URL}/api/Roles`, config),
+        axios.get(`${API_URL}/api/Permissions`, config),
         axios.get(
-          "http://localhost:5165/api/AdminDashboard/inventory-summary",
+          `${API_URL}/api/AdminDashboard/inventory-summary`,
           config
         ),
       ]);

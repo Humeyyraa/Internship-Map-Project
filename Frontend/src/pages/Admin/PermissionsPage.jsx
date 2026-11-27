@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
+import { API_URL } from "../../config";
 
 function PermissionsPage() {
   const [permissions, setPermissions] = useState([]);
@@ -13,7 +14,7 @@ function PermissionsPage() {
 
   const getPermissions = async () => {
     try {
-      const response = await axios.get("http://localhost:5165/api/Permissions");
+      const response = await axios.get(`${API_URL}/api/Permissions`);
       setPermissions(response.data);
     } catch (error) {
       console.error("Yetkiler alınamadı:", error);
@@ -27,7 +28,7 @@ function PermissionsPage() {
     }
 
     try {
-      await axios.post("http://localhost:5165/api/Permissions", {
+      await axios.post(`${API_URL}/api/Permissions`, {
         name: permissionName,
         description: permissionDescription,
       });

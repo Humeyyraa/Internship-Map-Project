@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
+import { API_URL } from "../../config";
 
 function UserRolesPage() {
   const [users, setUsers] = useState([]);
@@ -17,17 +18,17 @@ function UserRolesPage() {
   }, []);
 
   const getUsers = async () => {
-    const response = await axios.get("http://localhost:5165/api/Users");
+    const response = await axios.get(`${API_URL}/api/Users`);
     setUsers(response.data);
   };
 
   const getRoles = async () => {
-    const response = await axios.get("http://localhost:5165/api/Roles");
+    const response = await axios.get(`${API_URL}/api/Roles`);
     setRoles(response.data);
   };
 
   const getUserRoles = async () => {
-    const response = await axios.get("http://localhost:5165/api/UserRoles");
+    const response = await axios.get(`${API_URL}/api/UserRoles`);
     setUserRoles(response.data);
   };
 
@@ -38,7 +39,7 @@ function UserRolesPage() {
     }
 
     try {
-      await axios.post("http://localhost:5165/api/UserRoles", {
+      await axios.post(`${API_URL}/api/UserRoles`, {
         userId: Number(selectedUserId),
         roleId: Number(selectedRoleId),
       });
