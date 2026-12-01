@@ -5346,7 +5346,7 @@ return (
             setPoiMenuOpen(false);
           }}
         >
-          ➕ POI Ekle
+          POI Ekle
         </button>
       )}
 
@@ -5363,7 +5363,7 @@ return (
           setPoiMenuOpen(false);
         }}
       >
-        🔎 POI Filtrele
+        POI Filtrele
       </button>
 
       <button
@@ -5379,7 +5379,7 @@ return (
           setPoiMenuOpen(false);
         }}
       >
-        📍 Konum Analizi
+        Konum Analizi
       </button>
     </div>
   )}
@@ -5667,7 +5667,7 @@ return (
           setThematicMenuOpen(false);
         }}
       >
-        🔥 Durak Yoğunluğu
+        Durak Yoğunluğu
       </button>
 
       <button
@@ -5677,7 +5677,7 @@ return (
           setThematicMenuOpen(false);
         }}
       >
-        📍 POI Yoğunluğu
+        POI Yoğunluğu
       </button>
 
       <button
@@ -5687,7 +5687,7 @@ return (
           setThematicMenuOpen(false);
         }}
       >
-        🚌 Hat Yoğunluğu
+        Hat Yoğunluğu
       </button>
     </div>
   )}
@@ -5744,6 +5744,8 @@ return (
   zIndex: 9100,
   width: "320px",
   maxWidth: "calc(100vw - 52px)",
+  maxHeight: "calc(100vh - 140px)",
+  overflowY: "auto",
   padding: "16px",
   borderRadius: "18px",
   background:
