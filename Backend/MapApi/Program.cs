@@ -58,6 +58,8 @@ builder.Services.AddHttpClient<
 >(client =>
 {
     client.Timeout = TimeSpan.FromSeconds(30);
+    // Herkese açık OSRM sunucusu, kendini tanıtmayan (User-Agent'sız) istekleri reddediyor.
+    client.DefaultRequestHeaders.UserAgent.ParseAdd("GeoCoordination/1.0 (+https://geo-coordination.vercel.app)");
 });
 builder.Services.AddScoped<
     MapApi.Services.ITransitRouteService,
