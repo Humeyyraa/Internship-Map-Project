@@ -481,6 +481,7 @@ const [selectedResult, setSelectedResult] = useState(null);
   const [activeTool, setActiveTool] = useState("");
   const [drawMenuOpen, setDrawMenuOpen] = useState(false);
   const [poiMenuOpen, setPoiMenuOpen] = useState(false);
+  const [linesMenuOpen, setLinesMenuOpen] = useState(false);
   const [popupOpen, setPopupOpen] = useState(false);
   const [infoPopupOpen, setInfoPopupOpen] = useState(false);
 const [permissions, setPermissions] = useState([]);
@@ -4833,6 +4834,106 @@ const hasPermission = (permissionName) => {
   return permissions.includes(permissionName);
 };
 
+// "Hatlar" menüsü: güzergahları Trenler ve Metro İstanbul olarak gruplar.
+const METRO_PREFIX = "Metro İstanbul - ";
+
+const getRouteName = (route) => route.name ?? route.Name ?? "";
+
+const getMetroLineOrder = (name) => {
+  const match = name.replace(METRO_PREFIX, "").match(/^M(\d+)([A-Z]*)/i);
+  if (!match) return [9999, ""];
+  return [Number(match[1]), match[2].toUpperCase()];
+};
+
+const trainRoutes = routes
+  .filter((route) => !getRouteName(route).startsWith(METRO_PREFIX))
+  .sort((a, b) => getRouteName(a).localeCompare(getRouteName(b), "tr"));
+
+const metroRoutes = routes
+  .filter((route) => getRouteName(route).startsWith(METRO_PREFIX))
+  .sort((a, b) => {
+    const [numberA, suffixA] = getMetroLineOrder(getRouteName(a));
+    const [numberB, suffixB] = getMetroLineOrder(getRouteName(b));
+    return numberA - numberB || suffixA.localeCompare(suffixB);
+  });
+
+// Seçilen güzergahı haritada ortalar.
+const focusRouteOnMap = (route) => {
+  const routeId = Number(route.id ?? route.Id ?? 0);
+  if (!routeId || !mapRef.current || !vectorSourceRef.current) return;
+
+  const features = vectorSourceRef.current
+    .getFeatures()
+    .filter(
+      (feature) =>
+        ["RouteLine", "Stop"].includes(feature.get("type")) &&
+        Number(feature.get("routeId")) === routeId
+    );
+
+  if (features.length === 0) return;
+
+  const coordinates = features.flatMap((feature) => {
+    const extent = feature.getGeometry().getExtent();
+    return [
+      [extent[0], extent[1]],
+      [extent[2], extent[3]],
+    ];
+  });
+
+  mapRef.current.getView().fit(boundingExtent(coordinates), {
+    padding: [160, 80, 80, 80],
+    duration: 700,
+    maxZoom: 14,
+  });
+
+  setLinesMenuOpen(false);
+};
+
+const renderLineMenuItem = (route) => {
+  const name = getRouteName(route);
+  const label = name.startsWith(METRO_PREFIX)
+    ? name.slice(METRO_PREFIX.length)
+    : name;
+
+  return (
+    <button
+      key={route.id ?? route.Id}
+      type="button"
+      className="tool-btn"
+      style={{
+        width: "100%",
+        marginBottom: "6px",
+        justifyContent: "flex-start",
+        textAlign: "left",
+        fontSize: "13px",
+      }}
+      onClick={() => focusRouteOnMap(route)}
+    >
+      <span
+        style={{
+          display: "inline-block",
+          width: "10px",
+          height: "10px",
+          borderRadius: "50%",
+          marginRight: "8px",
+          flexShrink: 0,
+          background: route.color ?? route.Color ?? "#7c3aed",
+        }}
+      />
+      {label}
+    </button>
+  );
+};
+
+const lineMenuHeaderStyle = {
+  fontSize: "11px",
+  fontWeight: 800,
+  letterSpacing: "0.06em",
+  color: "#64748b",
+  textTransform: "uppercase",
+  padding: "6px 8px 6px",
+};
+
 // Düzenleme yetkisi olmayan (ziyaretçi) kullanıcılara bilgilendirme gösterilir.
 const isVisitor =
   permissionsLoaded &&
@@ -5288,6 +5389,67 @@ return (
       Durak Ekle
     </button>
   )}
+
+<div
+  style={{
+    position: "relative",
+    display: "flex",
+    alignItems: "center",
+    alignSelf: "center",
+    zIndex: 1200,
+  }}
+  onMouseEnter={() => setLinesMenuOpen(true)}
+  onMouseLeave={() => setLinesMenuOpen(false)}
+>
+  <button
+    type="button"
+    className={linesMenuOpen ? "tool-btn active" : "tool-btn"}
+    onClick={() => setLinesMenuOpen((prev) => !prev)}
+  >
+    Hatlar ▾
+  </button>
+
+  {linesMenuOpen && (
+    <div
+      style={{
+        position: "absolute",
+        top: "100%",
+        left: "50%",
+        transform: "translateX(-50%)",
+        minWidth: "300px",
+        maxHeight: "70vh",
+        overflowY: "auto",
+        padding: "8px",
+        borderRadius: "16px",
+        background: "rgba(255,255,255,0.97)",
+        border: "1px solid rgba(148,163,184,.28)",
+        boxShadow: "0 16px 38px rgba(15,23,42,.20)",
+        backdropFilter: "blur(14px)",
+        WebkitBackdropFilter: "blur(14px)",
+      }}
+    >
+      <div style={lineMenuHeaderStyle}>Trenler</div>
+      {trainRoutes.length > 0 ? (
+        trainRoutes.map(renderLineMenuItem)
+      ) : (
+        <div style={{ padding: "4px 8px 10px", fontSize: "13px", color: "#94a3b8" }}>
+          Henüz tren hattı yok.
+        </div>
+      )}
+
+      <div style={{ ...lineMenuHeaderStyle, marginTop: "6px" }}>
+        Metro İstanbul
+      </div>
+      {metroRoutes.length > 0 ? (
+        metroRoutes.map(renderLineMenuItem)
+      ) : (
+        <div style={{ padding: "4px 8px 10px", fontSize: "13px", color: "#94a3b8" }}>
+          Henüz metro hattı yok.
+        </div>
+      )}
+    </div>
+  )}
+</div>
 
 <div
   style={{
