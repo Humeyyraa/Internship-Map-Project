@@ -5216,7 +5216,7 @@ return (
         className={simulationMenuOpen ? "tool-btn active" : "tool-btn"}
         onClick={() => setSimulationMenuOpen((previous) => !previous)}
       >
-        🚌 Simülasyon ▾
+        Simülasyon ▾
       </button>
 
       {simulationMenuOpen && (
@@ -5276,7 +5276,7 @@ return (
       setDrawMenuOpen(false);
     }}
   >
-    🗺️ Rota Planla
+    Rota Planla
   </button>
 
   {hasPermission("Stop.Create") && (
@@ -5285,7 +5285,7 @@ return (
       className={activeTool === "Stop" ? "tool-btn active" : "tool-btn"}
       onClick={startStopDrawing}
     >
-      🚏 Durak Ekle
+      Durak Ekle
     </button>
   )}
 
@@ -5312,7 +5312,7 @@ return (
     }
     onClick={() => setPoiMenuOpen((prev) => !prev)}
   >
-    🏪 POI ▾
+    POI ▾
   </button>
 
   {poiMenuOpen && (
@@ -5416,7 +5416,7 @@ return (
           alignSelf: "center",
         }}
       >
-        ✏️ Çizim ▾
+        Çizim ▾
       </button>
 
       {drawMenuOpen && (
@@ -5507,7 +5507,7 @@ return (
       }
       onClick={startInventoryAnalysis}
     >
-      📊 Tampon Bölge Analizi
+      Tampon Bölge Analizi
     </button>
   )}
 {GEOSERVER_ENABLED && hasPermission("Isı Haritası Analizi") && (
@@ -5517,7 +5517,7 @@ return (
       className={heatmapOpen ? "tool-btn active" : "tool-btn"}
       onClick={toggleHeatmap}
     >
-      🔥 Isı Haritası Analizi
+      Isı Haritası Analizi
     </button>
 
     {showHeatmapMenu && (
@@ -5545,7 +5545,7 @@ return (
 )}
 {hasPermission("Katman Yönetimi") && (
   <div className="layer-control">
-    <button className="tool-btn layer-btn">🗂 Katmanlar ▾</button>
+    <button className="tool-btn layer-btn">Katmanlar ▾</button>
 
     <div className="layer-menu">
       <label>
@@ -5642,7 +5642,7 @@ return (
     className={authorityOpen ? "tool-btn active" : "tool-btn"}
     onClick={showMyAuthorities}
   >
-    🛡 Yetki Alanım
+    Yetki Alanım
   </button>
 
 
@@ -5655,7 +5655,7 @@ return (
       setThematicMenuOpen((previous) => !previous);
     }}
   >
-    🎨 Tematik Harita 
+    Tematik Harita 
   </button>
 
   {thematicMenuOpen && (
